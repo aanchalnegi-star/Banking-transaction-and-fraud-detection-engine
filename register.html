@@ -1,0 +1,69 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create account | Northstar Bank{% endblock %}
+
+{% block auth_content %}
+
+<div class="auth-layout">
+
+    <!-- Left side of the registration page -->
+    <div class="auth-visual">
+
+        <a class="brand brand-white" href="/">
+            <span class="brand-mark">N</span> northstar.bank
+        </a>
+
+        <div class="visual-copy">
+            <span class="pill">A BETTER WAY TO BANK</span>
+            <h1>Make room<br>for your next<br><em>big thing.</em></h1>
+            <p>Open your digital account and take control of your everyday banking.</p>
+        </div>
+
+        <div class="visual-foot">Simple. Secure. Yours.</div>
+    </div>
+
+    <!-- New customer registration form -->
+    <div class="auth-panel">
+        <div class="auth-form-wrap">
+
+            <div class="auth-icon">✦</div>
+            <span class="eyebrow">GET STARTED</span>
+            <h2>Create your account</h2>
+            <p class="muted">Your new account is just a few details away.</p>
+
+            <form method="post" class="form-stack">
+
+                <label>Full name
+                    <input name="name" required maxlength="100" placeholder="Your full name">
+                </label>
+
+                <label>Email address
+                    <input type="email" name="email" required placeholder="you@example.com">
+                </label>
+
+                <label>Phone number
+                    <input name="phone" required maxlength="20" placeholder="Mobile number">
+                </label>
+
+                <label>Password
+                    <input type="password" name="password" required minlength="8" placeholder="At least 8 characters">
+                </label>
+
+                <button class="btn primary full" type="submit">
+                    Create account <span>→</span>
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already registered?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </p>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

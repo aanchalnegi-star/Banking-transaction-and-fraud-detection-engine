@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}
+Good day, {{ session.get('name').split(' ')[0] }}
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <p class="muted">Here’s what’s happening with your account today.</p>
+    </div>
+    <span class="date-chip">● Account active</span>
+</div>
+
+{% if account %}
+
+<div class="dashboard-grid">
+
+    <!-- Balance Card -->
+    <div class="balance-card">
+        <div class="balance-top">
+            <span>AVAILABLE BALANCE</span>
+            <span class="card-chip">NORTHSTAR <b>✦</b></span>
+        </div>
+
+        <div class="balance-amount">
+            ₹{{ "{:,.2f}".format(account.balance) }}
+        </div>
+
+        <div class="balance-bottom">
+            <div>
+                <small>ACCOUNT NUMBER</small>
+                <strong>{{ account.account_number }}</strong>
+            </div>
+            <div class="balance-spark">↗</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-card">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">QUICK ACTIONS</span>
+                <h3>What would you like to do?</h3>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+
+            <a href="{{ url_for('customer.transfer') }}">
+                <span class="action-icon blue">↗</span>
+                <b>Transfer</b>
+                <small>Send money</small>
+            </a>
+
+            <a href="{{ url_for('customer.deposit') }}">
+                <span class="action-icon green">＋</span>
+                <b>Deposit</b>
+                <small>Add funds</small>
+            </a>
+
+            <a href="{{ url_for('customer.withdraw') }}">
+                <span class="action-icon amber">−</span>
+                <b>Withdraw</b>
+                <small>Take out cash</small>
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- QR Scanner Card -->
+<div class="qr-dashboard-card">
+
+    <div class="qr-card-icon">▦</div>
+
+    <div class="qr-card-content">
+        <span class="eyebrow">SMART SECURITY</span>
+        <h3>QR Fraud Detection Scanner</h3>
+
+        <p>
+            Scan payment QR codes using your camera or upload an image.
+            Check for suspicious payment details and risky links before proceeding.
+        </p>
+    </div>
+
+    <a href="{{ url_for('customer.qr_scanner') }}"
+       class="qr-open-btn">
+        Open Scanner →
+    </a>
+
+</div>
+
+<!-- Recent Transactions -->
+<div class="section-head table-heading">
+    <div>
+        <span class="eyebrow">YOUR ACTIVITY</span>
+        <h3>Recent transactions</h3>
+    </div>
+
+    <a class="text-link"
+       href="{{ url_for('customer.transactions') }}">
+        View all transactions →
+    </a>
+</div>
+
+<div class="table-card">
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>TRANSACTION</th>
+                    <th>DATE</th>
+                    <th>AMOUNT</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>
+                        <div class="transaction-name">
+                            <span class="tx-icon">
+                                {{ '↗' if t.transaction_type == 'TRANSFER' else ('＋' if t.transaction_type == 'DEPOSIT' else '−') }}
+                            </span>
+
+                            <div>
+                                <b>{{ t.transaction_type|title }}</b>
+                                <small>
+                                    #{{ t.transaction_id }} ·
+                                    {{ t.receiver_account or t.sender_account or 'Account' }}
+                                </small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        {{ t.transaction_date.strftime('%d %b %Y') }}
+                    </td>
+
+                    <td class="amount">
+                        ₹{{ "{:,.2f}".format(t.amount) }}
+                    </td>
+
+                    <td>
+                        <span class="status {{ t.transaction_status|lower }}">
+                            {{ t.transaction_status|replace('_',' ') }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty">
+                        No transactions yet. Your activity will appear here.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+{% else %}
+
+<div class="empty-state">
+    No active account was found. Please contact support.
+</div>
+
+{% endif %}
+
+{% endblock %}

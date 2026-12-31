@@ -1,0 +1,34 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Withdraw money{% endblock %}
+
+{% block content %}
+
+<!-- Withdrawal form -->
+<div class="form-page">
+
+    <div class="form-intro">
+        <span class="eyebrow">ACCOUNT SERVICES</span>
+        <h3>Withdraw from your account.</h3>
+        <p class="muted">Enter an amount available in your account balance.</p>
+    </div>
+
+    <div class="form-card">
+        <form method="post" class="form-stack">
+
+            <label>Amount (INR)
+                <div class="money-input">
+                    <span>₹</span>
+                    <input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00">
+                </div>
+            </label>
+
+            <button class="btn primary full" type="submit">Confirm withdraw money →</button>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

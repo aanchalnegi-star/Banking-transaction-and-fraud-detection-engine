@@ -1,0 +1,32 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Deposit money{% endblock %}
+
+{% block content %}
+
+<!-- Deposit form -->
+<div class="form-page">
+    <div class="form-intro">
+        <span class="eyebrow">ACCOUNT SERVICES</span>
+        <h3>Add money to your account.</h3>
+        <p class="muted">Enter the amount you want to add to your demo account.</p>
+    </div>
+
+    <div class="form-card">
+        <form method="post" class="form-stack">
+
+            <label>Amount (INR)
+                <div class="money-input">
+                    <span>₹</span>
+                    <input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00">
+                </div>
+            </label>
+
+            <button class="btn primary full" type="submit">Confirm deposit money →</button>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

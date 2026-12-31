@@ -1,0 +1,63 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sign in | Northstar Bank{% endblock %}
+
+{% block auth_content %}
+
+<div class="auth-layout">
+
+    <!-- Left side of the login page -->
+    <div class="auth-visual">
+
+        <a class="brand brand-white" href="/">
+            <span class="brand-mark">N</span> northstar.bank
+        </a>
+
+        <div class="visual-copy">
+            <span class="pill">BANKING, REIMAGINED</span>
+            <h1>Your money.<br>Moving with<br><em>confidence.</em></h1>
+            <p>A smarter way to manage your money, built around clarity, control and security.</p>
+        </div>
+
+        <div class="visual-foot">© 2026 Northstar Financial</div>
+    </div>
+
+    <!-- Login form -->
+    <div class="auth-panel">
+        <div class="auth-form-wrap">
+
+            <div class="auth-icon">↗</div>
+            <span class="eyebrow">WELCOME BACK</span>
+            <h2>Sign in to your account</h2>
+            <p class="muted">Enter your credentials to access your secure dashboard.</p>
+
+            <form method="post" class="form-stack">
+
+                <label>Email address
+                    <input type="email" name="email" placeholder="you@example.com" required autocomplete="username">
+                </label>
+
+                <label>Password
+                    <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                </label>
+
+                <button class="btn primary full" type="submit">
+                    Sign in <span>→</span>
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                New to Northstar?
+                <a href="{{ url_for('register') }}">Create an account</a>
+            </p>
+
+            <div class="demo-note">Demo customer: aarav@bankdemo.com · Customer@123</div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

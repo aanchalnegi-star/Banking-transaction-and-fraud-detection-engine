@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Transactions{% endblock %}
+
+{% block content %}
+
+<!-- Transaction history heading and export option -->
+<div class="section-head">
+    <div>
+        <span class="eyebrow">ACCOUNT ACTIVITY</span>
+        <h3>Transaction history</h3>
+        <p class="muted">Search and filter your latest account activity.</p>
+    </div>
+
+    <a class="btn secondary" href="{{ url_for('customer.export_transactions') }}">↓ Export CSV</a>
+</div>
+
+<!-- Search and filter transactions -->
+<form class="filter-bar" method="get">
+
+    <input name="q" value="{{ request.args.get('q','') }}" placeholder="Search transaction or account">
+
+    <select name="status">
+        <option value="">All statuses</option>
+
+        {% for s in ['SUCCESS','PENDING_VERIFICATION','ON_HOLD','REJECTED','FAILED'] %}
+        <option value="{{ s }}" {% if request.args.get('status')==s %}selected{% endif %}>
+            {{ s|replace('_',' ') }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <button class="btn primary" type="submit">Filter</button>
+</form>
+
+<!-- Display transactions in a table -->
+<div class="table-card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID / TYPE</th>
+                    <th>SENDER</th>
+                    <th>RECEIVER</th>
+                    <th>AMOUNT</th>
+                    <th>RISK</th>
+                    <th>STATUS</th>
+                    <th>DATE</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>
+                        <b>#{{ t.transaction_id }}</b>
+                        <small class="block">{{ t.transaction_type }}</small>
+                    </td>
+
+                    <td>{{ t.sender_account or '—' }}</td>
+                    <td>{{ t.receiver_account or '—' }}</td>
+                    <td class="amount">₹{{ "{:,.2f}".format(t.amount) }}</td>
+                    <td>{{ t.risk_score }}/100</td>
+
+                    <td>
+                        <span class="status {{ t.transaction_status|lower }}">
+                            {{ t.transaction_status|replace('_',' ') }}
+                        </span>
+                    </td>
+
+                    <td>{{ t.transaction_date.strftime('%d %b %Y %H:%M') }}</td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty">No matching transactions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,241 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{% block title %}Northstar Bank{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Apply saved theme before page renders -->
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("northstar-theme") || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    })();
+  </script>
+</head>
+
+<body>
+
+{% if session.get('role') %}
+
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark">N</span>
+      <span>northstar<span class="brand-light">.bank</span></span>
+    </a>
+
+    <div class="side-label">WORKSPACE</div>
+
+    {% if session.get('role') == 'customer' %}
+
+      <!-- Customer Navigation -->
+
+      <a class="nav-link" href="{{ url_for('customer.dashboard') }}">
+        ▦ <span>Overview</span>
+      </a>
+
+      <a class="nav-link" href="{{ url_for('customer.transfer') }}">
+        ↗ <span>Transfer money</span>
+      </a>
+
+      <a class="nav-link" href="{{ url_for('customer.deposit') }}">
+        ＋ <span>Deposit</span>
+      </a>
+
+      <a class="nav-link" href="{{ url_for('customer.withdraw') }}">
+        − <span>Withdraw</span>
+      </a>
+
+      <a class="nav-link" href="{{ url_for('customer.transactions') }}">
+        ▤ <span>Transactions</span>
+      </a>
+
+      <a class="nav-link" href="{{ url_for('customer.analytics') }}">
+        📊 <span>Spending Analytics</span>
+      </a>
+
+      <a class="nav-link" href="{{ url_for('customer.qr_scanner') }}">
+        ⊞ <span>QR Security Scanner</span>
+      </a>
+
+    {% else %}
+
+      <!-- Admin Navigation -->
+
+      <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+        ▦ <span>Overview</span>
+      </a>
+
+      <a class="nav-link" href="{{ url_for('admin.alerts') }}">
+        ♧ <span>Fraud alerts</span>
+      </a>
+
+      <a class="nav-link" href="{{ url_for('admin.customers') }}">
+        ♙ <span>Customers</span>
+      </a>
+
+      <!-- NEW: Suspicious Login Detection -->
+
+      <a class="nav-link" href="{{ url_for('admin.login_security') }}">
+        🔐 <span>Login Security</span>
+      </a>
+
+    {% endif %}
+
+    <!-- Sidebar Bottom -->
+    <div class="sidebar-bottom">
+
+      <div class="profile-mini">
+
+        <div class="avatar">
+          {{ session.get('name','U')[0]|upper }}
+        </div>
+
+        <div>
+          <strong>{{ session.get('name') }}</strong>
+          <small>{{ session.get('role')|capitalize }}</small>
+        </div>
+
+      </div>
+
+      <a class="logout" href="{{ url_for('logout') }}">
+        ↪ Sign out
+      </a>
+
+    </div>
+
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+      <div>
+        <span class="eyebrow">NORTHSTAR BANK / SECURE PORTAL</span>
+        <h2>{% block page_heading %}Overview{% endblock %}</h2>
+      </div>
+
+      <div class="top-user">
+
+        <!-- Dark Mode Toggle -->
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          onclick="toggleTheme()"
+          title="Switch theme"
+          aria-label="Switch theme">
+
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">Dark mode</span>
+
+        </button>
+
+        <span class="status-dot"></span>
+        Secure session
+
+        <div class="avatar small">
+          {{ session.get('name','U')[0]|upper }}
+        </div>
+
+      </div>
+
+    </header>
+
+    <section class="page-content">
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category,message in messages %}
+          <div class="flash {{ category }}">
+            {{ message }}
+            <button onclick="this.parentElement.remove()">×</button>
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+
+    </section>
+
+  </main>
+
+</div>
+
+{% else %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category,message in messages %}
+      <div class="flash auth-flash {{ category }}">
+        {{ message }}
+        <button onclick="this.parentElement.remove()">×</button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block auth_content %}{% endblock %}
+
+{% endif %}
+
+<!-- Main JavaScript -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+<!-- Theme Management -->
+<script>
+
+  function updateThemeButton() {
+
+    const theme = document.documentElement.getAttribute("data-theme");
+
+    const icon = document.getElementById("theme-icon");
+    const label = document.getElementById("theme-label");
+
+    if (!icon || !label) return;
+
+    if (theme === "dark") {
+      icon.textContent = "☀️";
+      label.textContent = "Light mode";
+    } else {
+      icon.textContent = "🌙";
+      label.textContent = "Dark mode";
+    }
+  }
+
+  function toggleTheme() {
+
+    const currentTheme =
+      document.documentElement.getAttribute("data-theme");
+
+    const newTheme =
+      currentTheme === "dark" ? "light" : "dark";
+
+    document.documentElement.setAttribute("data-theme", newTheme);
+
+    localStorage.setItem("northstar-theme", newTheme);
+
+    updateThemeButton();
+  }
+
+  updateThemeButton();
+
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

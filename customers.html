@@ -1,0 +1,51 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Customers{% endblock %}
+
+{% block content %}
+
+<!-- List of all registered customers -->
+<div class="section-head">
+    <div>
+        <span class="eyebrow">CUSTOMER DIRECTORY</span>
+        <h3>Registered customers</h3>
+    </div>
+</div>
+
+<div class="table-card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>CUSTOMER</th>
+                    <th>EMAIL</th>
+                    <th>PHONE</th>
+                    <th>ACCOUNT NUMBER</th>
+                    <th>BALANCE</th>
+                    <th>JOINED</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td><b>{{ c.name }}</b></td>
+                    <td>{{ c.email }}</td>
+                    <td>{{ c.phone }}</td>
+                    <td>{{ c.account_number }}</td>
+                    <td>₹{{ "{:,.2f}".format(c.balance or 0) }}</td>
+                    <td>{{ c.created_at.strftime('%d %b %Y') }}</td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty">No customers found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

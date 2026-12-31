@@ -1,0 +1,83 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Fraud monitoring{% endblock %}
+
+{% block content %}
+
+<!-- Fraud alerts and transaction review section -->
+<div class="section-head">
+    <div>
+        <span class="eyebrow">SECURITY CENTRE</span>
+        <h3>Fraud alerts & reviews</h3>
+        <p class="muted">Investigate flagged transfers and decide whether to approve or reject them.</p>
+    </div>
+    <span class="date-chip">✦ Rule-based engine active</span>
+</div>
+
+<div class="table-card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ALERT / RISK</th>
+                    <th>TRANSFER</th>
+                    <th>REASON</th>
+                    <th>REVIEW</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for a in alerts %}
+                <tr>
+                    <td>
+                        <b>#{{ a.alert_id }}</b>
+                        <small class="block">
+                            <span class="risk {{ a.risk_level|lower }}">{{ a.risk_level }} RISK</span>
+                        </small>
+                    </td>
+
+                    <td>
+                        ₹{{ "{:,.2f}".format(a.amount) }}
+                        <small class="block">{{ a.sender_account }} → {{ a.receiver_account }}</small>
+                    </td>
+
+                    <td class="reason-cell">{{ a.fraud_reason }}</td>
+
+                    <td>
+                        <span class="status {{ a.review_status|lower }}">{{ a.review_status }}</span>
+                    </td>
+
+                    <td>
+                        {% if a.transaction_status in ['ON_HOLD','PENDING_VERIFICATION'] %}
+                        <div class="action-row">
+
+                            <!-- Approve the flagged transfer -->
+                            <form method="post" action="{{ url_for('admin.review',transaction_id=a.transaction_id,decision='approve') }}" onsubmit="return confirm('Approve this transfer?')">
+                                <button class="btn tiny primary">Approve</button>
+                            </form>
+
+                            <!-- Reject the flagged transfer -->
+                            <form method="post" action="{{ url_for('admin.review',transaction_id=a.transaction_id,decision='reject') }}" onsubmit="return confirm('Reject this transfer?')">
+                                <button class="btn tiny danger">Reject</button>
+                            </form>
+
+                        </div>
+                        {% else %}
+                        <span class="muted">Reviewed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty">No fraud alerts recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,206 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Transfer money{% endblock %}
+
+{% block content %}
+<div class="form-page">
+
+    <div class="form-intro">
+        <span class="eyebrow">PAYMENTS / TRANSFER</span>
+        <h3>Send money securely.</h3>
+        <p class="muted">
+            Transfers are screened by our risk engine before processing.
+        </p>
+
+        <div class="security-callout">
+            <span>✦</span>
+            <div>
+                <b>Protected by intelligent monitoring</b>
+                <small>
+                    Large, rapid and unusual transfers may require
+                    verification or admin review.
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+
+        <form method="post" class="form-stack">
+
+            <label>
+                Receiver account number
+
+                <input
+                    id="receiver_account"
+                    name="receiver_account"
+                    inputmode="numeric"
+                    required
+                    maxlength="20"
+                    placeholder="Enter 12-digit account number"
+                >
+            </label>
+
+            <button
+                type="button"
+                class="btn"
+                id="check-beneficiary-btn"
+            >
+                🔍 Check Beneficiary
+            </button>
+
+            <!-- Beneficiary trust result -->
+            <div
+                id="beneficiary-result"
+                style="display:none; padding:16px; border:1px solid var(--border-color, #ddd); border-radius:12px; margin-top:10px;"
+                aria-live="polite"
+            >
+                <h4 id="trust-heading">Beneficiary Trust Score</h4>
+
+                <p id="trust-score"></p>
+
+                <div style="height:9px; background:#ddd; border-radius:10px; overflow:hidden;">
+                    <div
+                        id="trust-bar"
+                        style="height:100%; width:0%; background:#777; transition:width 0.3s;"
+                    ></div>
+                </div>
+
+                <p id="trust-level" style="margin-top:12px;"></p>
+
+                <ul id="trust-reasons"></ul>
+
+                <small>
+                    This score measures account familiarity using available
+                    transaction history and account age. It does not guarantee
+                    that a beneficiary is safe.
+                </small>
+            </div>
+
+            <label>
+                Amount (INR)
+
+                <div class="money-input">
+                    <span>₹</span>
+                    <input
+                        name="amount"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        required
+                        placeholder="0.00"
+                    >
+                </div>
+            </label>
+
+            <div class="form-hint">
+                Please verify the receiver account number before continuing.
+            </div>
+
+            <button class="btn primary full" type="submit">
+                Review and transfer →
+            </button>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const checkButton = document.getElementById("check-beneficiary-btn");
+    const accountInput = document.getElementById("receiver_account");
+
+    const resultBox = document.getElementById("beneficiary-result");
+    const scoreText = document.getElementById("trust-score");
+    const levelText = document.getElementById("trust-level");
+    const reasonsList = document.getElementById("trust-reasons");
+    const trustBar = document.getElementById("trust-bar");
+
+    checkButton.addEventListener("click", async function () {
+
+        const receiverAccount = accountInput.value.trim();
+
+        if (!receiverAccount) {
+            alert("Please enter the receiver account number first.");
+            accountInput.focus();
+            return;
+        }
+
+        checkButton.disabled = true;
+        checkButton.textContent = "Checking...";
+        resultBox.style.display = "block";
+
+        scoreText.textContent = "Checking beneficiary details...";
+        levelText.textContent = "";
+        reasonsList.replaceChildren();
+        trustBar.style.width = "0%";
+
+        try {
+
+            const response = await fetch(
+                "{{ url_for('customer.check_beneficiary') }}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        receiver_account: receiverAccount
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                scoreText.textContent =
+                    data.message || "Unable to check this beneficiary.";
+
+                return;
+            }
+
+            const trust = data.trust;
+            const score = Math.max(0, Math.min(100, Number(trust.score)));
+
+            scoreText.textContent = "Trust Score: " + score + " / 100";
+
+            levelText.textContent = "Trust Level: " + trust.level;
+
+            trustBar.style.width = score + "%";
+
+            if (trust.level === "HIGH") {
+                trustBar.style.background = "#16a34a";
+            } else if (trust.level === "MEDIUM") {
+                trustBar.style.background = "#d97706";
+            } else {
+                trustBar.style.background = "#dc2626";
+            }
+
+            trust.reasons.forEach(function (reason) {
+                const item = document.createElement("li");
+                item.textContent = reason;
+                reasonsList.appendChild(item);
+            });
+
+        } catch (error) {
+
+            scoreText.textContent =
+                "Something went wrong. Please try again.";
+
+        } finally {
+
+            checkButton.disabled = false;
+            checkButton.textContent = "🔍 Check Beneficiary";
+
+        }
+
+    });
+
+});
+</script>
+{% endblock %}

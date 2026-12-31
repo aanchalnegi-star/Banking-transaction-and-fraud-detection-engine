@@ -1,0 +1,14 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}{{ code }}{% endblock %}
+
+{% block content %}
+
+<!-- Show the error message and a link to go back -->
+<div class="empty-state">
+    <h3>{{ message }}</h3>
+    <a class="btn primary" href="{{ url_for('home') }}">Return to dashboard</a>
+</div>
+
+{% endblock %}
